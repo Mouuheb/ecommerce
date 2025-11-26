@@ -1,357 +1,304 @@
+import 'package:ecommerce/screens/products_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../models/product.dart';
-import '../models/category.dart';
-import '../services/api_service.dart';
-import '../providers/cart_provider.dart';
-import '../widgets/product_card.dart';
-import 'cart_screen.dart';
 
 class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final ApiService _apiService = ApiService();
-  List<Product> _products = [];
-  List<Category> _categories = [];
-  List<Product> _featuredProducts = [];
-  List<Product> _bestSellingProducts = [];
-  bool _isLoading = true;
-  String _error = '';
+  void addShoeToCart(
+    // Shoe shoe
+  ) {
+    // Provider.of<Cart>(context , listen: false).addIteamToCart(shoe);
 
-  @override
-  void initState() {
-    super.initState();
-    _loadData();
-  }
-
-  Future<void> _loadData() async {
-    try {
-      final products = await _apiService.getProducts();
-      final categories = await _apiService.getCategories();
-      final featuredProducts = await _apiService.getFeaturedProducts();
-      final bestSellingProducts = await _apiService.getBestSellingProducts();
-
-      setState(() {
-        _products = products;
-        _categories = categories;
-        _featuredProducts = featuredProducts;
-        _bestSellingProducts = bestSellingProducts;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _error = 'Failed to load data: $e';
-        _isLoading = false;
-      });
-    }
+    //alert the user, shoe successfullly added
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('successfully added!'),
+        content: Text('Check your cart'),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'E-Commerce App',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+    return Container(
+      //search
+      child: Column(
+        crossAxisAlignment:
+            CrossAxisAlignment.stretch, // This makes children take full width
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Text('search', style: TextStyle(color: Colors.grey)),
+                Icon(Icons.search, color: Colors.grey),
+              ],
+            ),
           ),
-        ),
-        backgroundColor: Colors.blue,
-        elevation: 0,
-        actions: [
-          // Cart Icon with Badge
-          Consumer<CartProvider>(
-            builder: (context, cart, child) {
-              return Stack(
+
+          // best/future
+          Padding(
+            padding: const EdgeInsets.only(left: 30),
+            child: SizedBox(
+              height: 200, // Set your desired height here
+              child: ListView(
+                scrollDirection: Axis.horizontal,
                 children: [
-                  IconButton(
-                    icon: Icon(Icons.shopping_cart, color: Colors.white),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => CartScreen()),
-                      );
-                    },
-                  ),
-                  if (cart.totalItems > 0)
-                    Positioned(
-                      right: 8,
-                      top: 8,
-                      child: Container(
-                        padding: EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        constraints: BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: Text(
-                          cart.totalItems.toString(),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                  Container(
+                    // width: 300,
+                    // height: 20,
+                    margin: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(25),
+                      color: const Color.fromARGB(255, 150, 25, 25),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(25),
+                      child: Image.asset(
+                        'lib/images/55.png',
+                        fit: BoxFit.cover,
                       ),
                     ),
+                  ),
+                  Container(
+                    // width: 300,
+                    // height: 20,
+                    margin: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(25),
+                      color: const Color.fromARGB(255, 150, 25, 25),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(25),
+                      child: Image.asset(
+                        'lib/images/66.png',
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
                 ],
-              );
-            },
-          ),
-        ],
-      ),
-      body: _isLoading
-          ? _buildLoading()
-          : _error.isNotEmpty
-              ? _buildError()
-              : _buildContent(),
-    );
-  }
-
-  Widget _buildLoading() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text('Loading products...'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildError() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline, size: 64, color: Colors.red),
-          SizedBox(height: 16),
-          Text(
-            'Error Loading Data',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 8),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32),
-            child: Text(
-              _error,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
+              ),
             ),
           ),
-          SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: _loadData,
-            child: Text('Retry'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContent() {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Search Bar
-          _buildSearchBar(),
-          
-          // Categories Section
-          _buildCategoriesSection(),
-          
-          // Featured Products Section
-          if (_featuredProducts.isNotEmpty) _buildFeaturedSection(),
-          
-          // Best Selling Products Section
-          if (_bestSellingProducts.isNotEmpty) _buildBestSellingSection(),
-          
-          // All Products Section
-          _buildAllProductsSection(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSearchBar() {
-    return Padding(
-      padding: EdgeInsets.all(16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(25),
-        ),
-        child: TextField(
-          decoration: InputDecoration(
-            hintText: 'Search products...',
-            prefixIcon: Icon(Icons.search, color: Colors.grey),
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-          ),
-          onChanged: (value) {
-            // TODO: Implement search functionality
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCategoriesSection() {
-    return Container(
-      height: 100,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+          //cattigories
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.all(20),
             child: Text(
-              'Categories',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              "catigories",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: Colors.grey[800],
+              ),
             ),
           ),
-          SizedBox(height: 8),
-          Expanded(
-            child: ListView.builder(
+          SizedBox(
+            height: 70, // Set your desired height here
+            child: ListView(
               scrollDirection: Axis.horizontal,
-              itemCount: _categories.length,
-              itemBuilder: (context, index) {
-                final category = _categories[index];
-                return Container(
-                  margin: EdgeInsets.only(
-                    left: index == 0 ? 16 : 8,
-                    right: index == _categories.length - 1 ? 16 : 8,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Colors.black,
                   ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: Colors.blue.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Icon(Icons.category, color: Colors.blue),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        category.name,
-                        style: TextStyle(fontSize: 12),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                  width: 100,
+                  // height: 20,
+                  alignment: Alignment.center,
+
+                  margin: EdgeInsets.all(8),
+                  child: Text(
+                    "Men",
+                    style: TextStyle(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.white,
+                      fontSize: 20,
+                    ),
                   ),
-                );
-              },
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Colors.black,
+                  ),
+                  width: 100,
+                  // height: 20,
+                  alignment: Alignment.center,
+
+                  margin: EdgeInsets.all(8),
+                  child: Text(
+                    "Women",
+                    style: TextStyle(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Colors.black,
+                  ),
+                  width: 100,
+                  // height: 20,
+                  alignment: Alignment.center,
+
+                  margin: EdgeInsets.all(8),
+                  child: Text(
+                    "Boy",
+                    style: TextStyle(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Colors.black,
+
+                    // border: Border.all(
+                    // color: Colors.black,
+                    // width: 4.0,
+                    // ),
+                  ),
+                  width: 100,
+                  // height: 20,
+                  alignment: Alignment.center,
+
+                  margin: EdgeInsets.all(8),
+                  child: Text(
+                    "Girl",
+                    style: TextStyle(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+
+          //fussh scale
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text("catigories",
+            style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: Colors.grey[800],
+              ),
+              ),
+          ),
+          SizedBox(
+            height: 70, // Set your desired height here
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Colors.black,
+                  ),
+                  width: 100,
+                  // height: 20,
+                  alignment: Alignment.center,
+
+                  margin: EdgeInsets.all(8),
+                  child: Text(
+                    "All",
+                    style: TextStyle(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Colors.black,
+                  ),
+                  width: 100,
+                  // height: 20,
+                  alignment: Alignment.center,
+
+                  margin: EdgeInsets.all(8),
+                  child: Text(
+                    "Sold",
+                    style: TextStyle(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Colors.black,
+                  ),
+                  width: 100,
+                  // height: 20,
+                  alignment: Alignment.center,
+
+                  margin: EdgeInsets.all(8),
+                  child: Text(
+                    "New",
+                    style: TextStyle(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Colors.black,
+
+                    // border: Border.all(
+                    // color: Colors.black,
+                    // width: 4.0,
+                    // ),
+                  ),
+                  width: 100,
+                  // height: 20,
+                  alignment: Alignment.center,
+
+                  margin: EdgeInsets.all(8),
+                  child: Text(
+                    "Best",
+                    style: TextStyle(
+                      fontWeight: FontWeight.normal,
+                      color: Colors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          //products
+          ProductsScreen(),
         ],
       ),
-    );
-  }
-
-  Widget _buildFeaturedSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.all(16),
-          child: Text(
-            'Featured Products',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-        ),
-        Container(
-          height: 220,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: _featuredProducts.length,
-            itemBuilder: (context, index) {
-              final product = _featuredProducts[index];
-              return Container(
-                width: 160,
-                margin: EdgeInsets.only(
-                  left: index == 0 ? 16 : 8,
-                  right: index == _featuredProducts.length - 1 ? 16 : 8,
-                ),
-                child: ProductCard(product: product),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBestSellingSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.all(16),
-          child: Text(
-            'Best Selling',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-        ),
-        Container(
-          height: 220,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: _bestSellingProducts.length,
-            itemBuilder: (context, index) {
-              final product = _bestSellingProducts[index];
-              return Container(
-                width: 160,
-                margin: EdgeInsets.only(
-                  left: index == 0 ? 16 : 8,
-                  right: index == _bestSellingProducts.length - 1 ? 16 : 8,
-                ),
-                child: ProductCard(product: product),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAllProductsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.all(16),
-          child: Text(
-            'All Products',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-        ),
-        GridView.builder(
-          padding: EdgeInsets.symmetric(horizontal: 8),
-          shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            childAspectRatio: 0.7,
-          ),
-          itemCount: _products.length,
-          itemBuilder: (context, index) {
-            return ProductCard(product: _products[index]);
-          },
-        ),
-      ],
     );
   }
 }
